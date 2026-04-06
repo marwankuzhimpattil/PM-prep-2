@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="PM PREP">
+<meta name="theme-color" content="#FFF5E6">
+<title>PM PREP</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+  :root {
+    --bg: #FFF5E6;
+    --bg2: #FFF0D9;
+    --bg3: #FFE8C7;
+    --text: #1A1A1A;
+    --text2: #4A4540;
+    --text3: #8A8078;
+    --text4: #B8AFA5;
+    --accent: #FFCC00;
+    --accent2: #FFB800;
+    --accent-dark: #E5A800;
+    --border: #EDE4D6;
+    --border2: #DDD4C6;
+    --card: #FFFAF2;
+    --done: #4CAF50;
+    --pending: #E8960C;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { background: var(--bg); color: var(--text); font-family: -apple-system, 'SF Pro Text', 'Helvetica Neue', sans-serif; -webkit-font-smoothing: antialiased; overscroll-behavior: none; }
+  #app { max-width: 430px; margin: 0 auto; min-height: 100vh; min-height: 100dvh; position: relative; }
+
+  .status-bar { height: env(safe-area-inset-top, 12px); }
+  .header { padding: 16px 20px 14px; border-bottom: 1px solid var(--border); background: var(--bg); }
+  .logo { font-size: 22px; font-weight: 800; letter-spacing: 4px; color: var(--text); }
+  .logo span { color: var(--accent2); }
+  .header-sub { font-size: 10px; color: var(--text3); letter-spacing: 3px; margin-top: 3px; text-transform: uppercase; font-weight: 500; }
+  .content { padding: 0 16px 100px; }
+  .week-header { padding: 20px 4px 8px; }
+  .week-label { font-size: 11px; letter-spacing: 4px; color: var(--text3); font-weight: 700; }
+  .week-date { font-size: 11px; color: var(--text4); margin-top: 2px; }
+  .section { margin-top: 16px; margin-bottom: 8px; border-top: 1px solid var(--border); padding-top: 12px; }
+  .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; padding: 0 4px; }
+  .section-title { font-size: 11px; letter-spacing: 2px; color: var(--text3); font-weight: 700; }
+  .section-badge { font-size: 11px; color: var(--text4); font-weight: 600; }
+
+  .check-row { display: flex; align-items: center; gap: 12px; padding: 11px 4px; background: none; border: none; color: var(--text); width: 100%; text-align: left; cursor: pointer; font-family: inherit; border-bottom: 1px solid var(--border); font-size: 14px; }
+  .check-row.done { opacity: 0.4; }
+  .checkbox { width: 22px; height: 22px; min-width: 22px; border: 2px solid var(--border2); border-radius: 6px; display: flex; align-items: center; justify-content: center; transition: all 0.15s ease; }
+  .checkbox.checked { background: var(--accent); border-color: var(--accent); }
+  .checkbox.checked::after { content: '✓'; color: var(--text); font-size: 13px; font-weight: 700; }
+  .check-label { line-height: 1.4; font-weight: 500; }
+  .check-row.done .check-label { text-decoration: line-through; color: var(--text3); }
+
+  .notif-banner { width: 100%; padding: 13px 16px; background: var(--accent); border: none; border-radius: 10px; color: var(--text); font-size: 13px; font-family: inherit; cursor: pointer; margin-top: 16px; font-weight: 600; letter-spacing: 0.3px; }
+
+  .go-to-cards { width: 100%; display: flex; align-items: center; padding: 14px 14px; background: var(--card); border: 1.5px solid var(--border); border-radius: 10px; color: var(--text); cursor: pointer; font-family: inherit; margin-top: 4px; transition: border-color 0.2s; }
+  .go-to-cards-title { font-size: 14px; color: var(--text); font-weight: 600; }
+  .go-to-cards-sub { font-size: 11px; color: var(--text3); margin-top: 3px; }
+  .go-to-cards-arrow { font-size: 18px; color: var(--text4); margin-left: auto; }
+
+  .nav-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; padding-left: 4px; }
+  .nav-btn { background: var(--card); border: 1.5px solid var(--border); color: var(--text2); width: 30px; height: 30px; border-radius: 8px; cursor: pointer; font-size: 14px; font-family: inherit; display: flex; align-items: center; justify-content: center; }
+  .nav-btn:disabled { opacity: 0.25; }
+  .week-num { font-size: 11px; color: var(--text3); letter-spacing: 1px; font-weight: 600; }
+
+  /* Flashcard */
+  .flash-header { display: flex; justify-content: space-between; align-items: center; padding: 20px 4px 12px; }
+  .flash-counter { font-size: 12px; color: var(--text3); letter-spacing: 2px; font-weight: 600; }
+  .flash-target { font-size: 11px; font-weight: 600; }
+  .flash-card { border: 1.5px solid var(--border); border-radius: 14px; padding: 20px 16px; background: var(--card); transition: transform 0.3s ease, opacity 0.25s ease; box-shadow: 0 2px 12px rgba(0,0,0,0.04); }
+  .flash-card.slide-right { transform: translateX(120%) rotate(6deg); opacity: 0; }
+  .flash-card.slide-left { transform: translateX(-120%) rotate(-6deg); opacity: 0; }
+  .card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+  .level-badge { font-size: 9px; letter-spacing: 2px; color: var(--text2); text-transform: uppercase; background: var(--bg3); padding: 4px 10px; border-radius: 6px; font-weight: 700; }
+  .card-num { font-size: 10px; color: var(--text4); font-weight: 600; }
+  .card-question { font-size: 17px; line-height: 1.55; color: var(--text); margin-bottom: 20px; font-weight: 600; }
+  .prev-answer { background: var(--bg2); border-radius: 10px; padding: 12px 14px; margin-bottom: 16px; border-left: 3px solid var(--accent); }
+  .prev-label { font-size: 9px; color: var(--text3); letter-spacing: 2px; margin-bottom: 6px; font-weight: 700; }
+  .prev-text { font-size: 12px; color: var(--text2); line-height: 1.5; white-space: pre-wrap; }
+  .answer-input { width: 100%; background: var(--bg); border: 1.5px solid var(--border); border-radius: 10px; color: var(--text); font-size: 14px; font-family: inherit; padding: 12px; resize: vertical; outline: none; line-height: 1.6; box-sizing: border-box; min-height: 120px; }
+  .answer-input:focus { border-color: var(--accent); }
+  .card-actions { display: flex; gap: 10px; margin-top: 16px; }
+  .skip-btn, .solve-btn { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 14px 0; border-radius: 10px; font-size: 14px; font-family: inherit; cursor: pointer; font-weight: 600; }
+  .skip-btn { background: var(--bg); border: 1.5px solid var(--border); color: var(--text3); }
+  .solve-btn { background: var(--accent); border: 1.5px solid var(--accent); color: var(--text); }
+  .solve-btn:disabled { opacity: 0.25; }
+  .btn-hint { font-size: 9px; opacity: 0.55; letter-spacing: 0.5px; font-weight: 500; }
+  .queue-preview { margin-top: 20px; padding: 0 4px; }
+  .queue-label { font-size: 10px; color: var(--text4); letter-spacing: 3px; margin-bottom: 8px; font-weight: 700; }
+  .queue-item { display: flex; gap: 8px; padding: 6px 0; align-items: flex-start; }
+  .queue-dot { color: var(--accent2); font-size: 18px; line-height: 1; }
+  .queue-text { font-size: 12px; color: var(--text3); line-height: 1.4; }
+  .queue-more { font-size: 10px; color: var(--text4); margin-top: 4px; padding-left: 20px; }
+
+  .empty-state { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 60vh; text-align: center; padding: 0 20px; }
+  .empty-icon { font-size: 32px; color: var(--accent2); margin-bottom: 16px; width: 60px; height: 60px; background: var(--bg3); border-radius: 30px; display: flex; align-items: center; justify-content: center; }
+  .empty-title { font-size: 18px; color: var(--text); margin-bottom: 8px; font-weight: 700; }
+  .empty-desc { font-size: 13px; color: var(--text3); line-height: 1.5; margin-bottom: 16px; }
+  .empty-stats { font-size: 12px; color: var(--text4); font-weight: 600; }
+
+  /* Stats */
+  .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
+  .stat-card { background: var(--card); border: 1.5px solid var(--border); border-radius: 12px; padding: 18px 12px; text-align: center; }
+  .stat-num { font-size: 30px; font-weight: 800; color: var(--text); }
+  .stat-label { font-size: 10px; color: var(--text3); letter-spacing: 2px; margin-top: 4px; text-transform: uppercase; font-weight: 700; }
+  .level-row { display: flex; align-items: center; gap: 10px; padding: 8px 4px; }
+  .level-name { font-size: 11px; color: var(--text3); width: 64px; font-weight: 600; }
+  .level-bar-outer { flex: 1; height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; }
+  .level-bar-inner { height: 100%; background: var(--accent); border-radius: 3px; transition: width 0.3s ease; }
+  .level-count { font-size: 11px; color: var(--text3); width: 28px; text-align: right; font-weight: 600; }
+  .syllabus-row { display: flex; align-items: center; gap: 12px; padding: 11px 8px 11px 12px; border-bottom: 1px solid var(--border); border-left: 3px solid var(--border); }
+  .syllabus-row.current { border-left-color: var(--accent); background: var(--bg2); }
+  .syllabus-row.future { opacity: 0.35; }
+  .syllabus-wk { font-size: 10px; color: var(--text4); min-width: 24px; font-weight: 700; }
+  .syllabus-title { font-size: 13px; color: var(--text2); flex: 1; font-weight: 500; }
+  .now-badge { color: var(--text); font-size: 9px; background: var(--accent); padding: 3px 8px; border-radius: 5px; letter-spacing: 1px; font-weight: 700; }
+  .reset-btn { background: none; border: 1.5px solid var(--border2); color: var(--text3); padding: 12px 16px; border-radius: 10px; font-size: 12px; font-family: inherit; cursor: pointer; letter-spacing: 1px; width: 100%; margin-top: 8px; font-weight: 600; }
+
+  /* Tab bar */
+  .tab-bar { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 430px; display: flex; justify-content: space-around; padding: 8px 0 calc(env(safe-area-inset-bottom, 8px) + 8px); background: var(--bg); border-top: 1px solid var(--border); z-index: 100; }
+  .tab { display: flex; flex-direction: column; align-items: center; gap: 3px; background: none; border: none; color: var(--text4); cursor: pointer; padding: 4px 20px; font-family: inherit; transition: color 0.15s; }
+  .tab.active { color: var(--accent-dark); }
+  .tab-icon { font-size: 20px; }
+  .tab-label { font-size: 9px; letter-spacing: 2px; text-transform: uppercase; font-weight: 700; }
+
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="status-bar"></div>
+  <div class="header">
+    <div class="logo">PM <span>PREP</span></div>
+    <div class="header-sub">AI Product Manager</div>
+  </div>
+  <div id="tab-home" class="content"></div>
+  <div id="tab-cards" class="content hidden"></div>
+  <div id="tab-stats" class="content hidden"></div>
+  <div class="tab-bar">
+    <button class="tab active" data-tab="home"><span class="tab-icon">◉</span><span class="tab-label">Home</span></button>
+    <button class="tab" data-tab="cards"><span class="tab-icon">◈</span><span class="tab-label">Cards</span></button>
+    <button class="tab" data-tab="stats"><span class="tab-icon">◇</span><span class="tab-label">Progress</span></button>
+  </div>
+</div>
+
+<script>
+const BANK = [
+  "How many ChatGPT queries are made per day globally?",
+  "Estimate the number of AI startups founded in India in the last 3 years",
+  "How many Uber rides happen in Bangalore daily?",
+  "Estimate the total revenue of AWS in a year",
+  "How many iPhones are sold in India per month?",
+  "Estimate the number of data scientists working in India",
+  "How many Google searches happen per second worldwide?",
+  "Estimate the total cloud computing market size globally",
+  "How many Netflix subscribers are there in India?",
+  "Estimate daily active users of LinkedIn in India",
+  "How many ML models are deployed in production at a typical Series B startup?",
+  "Estimate the number of Slack messages sent daily at a 500-person company",
+  "How many YouTube videos are uploaded per hour?",
+  "Estimate the cost of training GPT-4",
+  "How many electric vehicles are sold in India per year?",
+  "Estimate the number of Zoom meetings happening globally right now",
+  "How many software engineers work at Google?",
+  "Estimate the total ad revenue of Instagram in India per year",
+  "How many Swiggy orders are placed daily in Bangalore?",
+  "Estimate the number of WhatsApp messages sent daily in India",
+  "How many AWS EC2 instances are running right now globally?",
+  "Estimate the total funding raised by Indian AI startups in 2024",
+  "How many UPI transactions happen daily in India?",
+  "Estimate the number of GitHub repositories created per day",
+  "How many podcasts exist on Spotify?",
+  "Estimate daily revenue of Zerodha",
+  "How many tokens does ChatGPT process per day?",
+  "Estimate the number of Figma users worldwide",
+  "How many SaaS companies exist globally with over 1M ARR?",
+  "Estimate the number of food delivery drivers in Bangalore",
+  "How many GPUs does Microsoft Azure have?",
+  "Estimate the total market size of the Indian EdTech industry",
+  "How many Notion workspaces exist globally?",
+  "Estimate daily active users of Zomato",
+  "How many API calls does Stripe process daily?",
+  "Estimate the number of product managers in India",
+  "How many apps are on the Apple App Store?",
+  "Estimate the cost of running Wikipedia for a year",
+  "How many daily active users does Slack have?",
+  "Estimate the number of co-working spaces in Bangalore",
+  "How many credit cards are active in India?",
+  "Estimate the total revenue of Flipkart per year",
+  "How many autonomous vehicles are being tested globally?",
+  "Estimate the number of PhonePe transactions per day",
+  "How many cloud data centers exist worldwide?",
+  "Estimate the revenue per employee at Apple",
+  "How many LLM-based products launched in 2024?",
+  "Estimate the number of Jira tickets created daily globally",
+  "How many daily users does ChatGPT have?",
+  "Estimate the total compute cost for all AI companies globally per year",
+  "How many startups fail in their first year in India?",
+  "Estimate the number of Canva designs created per day",
+  "How many engineers work on Chrome at Google?",
+  "Estimate the total minutes of video watched on YouTube daily in India",
+  "How many electric scooters are on the road in India?",
+  "Estimate the number of Razorpay merchants in India",
+  "How many customer support tickets does Amazon handle daily?",
+  "Estimate the cost of running Gmail for a year",
+  "How many venture capital firms invest in AI companies globally?",
+  "Estimate the number of Airbnb listings in India",
+  "How many terabytes of data does Facebook store?",
+  "Estimate the number of active fintech apps in India",
+  "How many meetings happen per day at a 10000-person company?",
+  "Estimate the total salary spend on AI researchers globally",
+  "How many drones are sold in India per year?",
+  "Estimate the number of Shopify stores worldwide",
+  "How many daily transactions does HDFC Bank process?",
+  "Estimate the cost of building a product like Notion from scratch",
+  "How many bike rides happen on Rapido daily in India?",
+  "Estimate the number of prompt engineers hired globally in 2024",
+  "How many push notifications are sent globally per day?",
+  "Estimate the total data generated per day worldwide",
+  "How many coders use GitHub Copilot?",
+  "Estimate the number of international flights from India per day",
+  "How many PhDs in AI are awarded globally per year?",
+  "Estimate the total prize money in Kaggle competitions per year",
+  "How many Raspberry Pi units have been sold worldwide?",
+  "Estimate the number of active Twitter/X users in India",
+  "How many daily logins happen on Amazon India?",
+  "Estimate the cost per query for Google Search",
+  "How many AI research papers are published per month?",
+  "Estimate the total headcount of Anthropic",
+  "How many smart speakers are in Indian homes?",
+  "Estimate the number of Vercel deployments per day",
+  "How many new domains are registered daily worldwide?",
+  "Estimate the total revenue of the Indian IT services industry",
+  "How many hospital beds exist in Bangalore?",
+  "Estimate the number of active Medium writers",
+  "How many ride-sharing trips happen in Delhi per day?",
+  "Estimate the total infrastructure cost of running OpenAI for a month",
+  "How many QR code payments happen in India daily?",
+  "Estimate the number of students enrolled in online courses in India",
+  "How many enterprise software companies have over 10000 customers?",
+  "Estimate the average number of tabs open in a Chrome session",
+  "How many tech meetups happen in Bangalore per month?",
+  "Estimate the total energy consumption of all data centers globally",
+  "How many product launches happen on Product Hunt per week?",
+  "Estimate the number of active Discord servers worldwide",
+  "How many GenAI features have been shipped by Google in the last year?",
+  "Estimate the total addressable market for AI copilots in enterprise",
+  "How many angel investors are active in India?",
+];
+
+const SYLLABUS = [
+  { t: "PM Foundations", topics: ["Role of a PM", "PM vs PO vs TPM", "Types of PM roles", "Day in the life of a PM", "PM career ladders"] },
+  { t: "User Research & Discovery", topics: ["User interviews", "Personas & segmentation", "Jobs to be done (JTBD)", "Survey design", "Competitive analysis"] },
+  { t: "Product Strategy", topics: ["Vision & mission", "Product-market fit", "Blue ocean strategy", "Porter's five forces", "Flywheel thinking"] },
+  { t: "Prioritization Frameworks", topics: ["RICE scoring", "MoSCoW method", "Kano model", "ICE framework", "Opportunity scoring"] },
+  { t: "PRDs & Specs", topics: ["Writing PRDs", "User stories & acceptance criteria", "Feature specs", "Technical requirements", "Stakeholder alignment docs"] },
+  { t: "Metrics & Analytics", topics: ["North star metrics", "AARRR pirate metrics", "OKRs & KPIs", "A/B testing fundamentals", "Data-driven decision making"] },
+  { t: "AI/ML Product Management", topics: ["ML product lifecycle", "Data requirements for AI products", "Model evaluation metrics", "AI ethics & bias", "LLM product design patterns"] },
+  { t: "AI Product Strategy", topics: ["Build vs buy vs API for AI", "AI moats & defensibility", "Prompt engineering for PMs", "AI-first product thinking", "Foundation model economics"] },
+  { t: "Go-to-Market & Launch", topics: ["GTM strategy frameworks", "Launch planning", "Beta programs", "Pricing strategies", "Growth loops"] },
+  { t: "Stakeholder Management", topics: ["Managing up (C-suite)", "Cross-functional alignment", "Saying no effectively", "Influence without authority", "Executive communication"] },
+  { t: "Technical Fluency", topics: ["APIs & system design basics", "Cloud & infrastructure 101", "Database fundamentals", "CI/CD & agile delivery", "Technical debt management"] },
+  { t: "Interview & Consulting Prep", topics: ["Product sense questions", "Execution questions", "Behavioral (STAR method)", "Consulting case frameworks", "Company-specific research"] },
+];
+
+const SR = [1, 3, 7, 14, 30, 60];
+const LL = ["New", "Learning", "Review", "Familiar", "Strong", "Mastered"];
+
+function getWeekId(d = new Date()) {
+  const dt = new Date(d); dt.setHours(0,0,0,0);
+  const dn = dt.getDay() || 7;
+  dt.setDate(dt.getDate() + 4 - dn);
+  const ys = new Date(dt.getFullYear(), 0, 1);
+  const wn = Math.ceil(((dt - ys) / 864e5 + 1) / 7);
+  return dt.getFullYear() + '-W' + String(wn).padStart(2, '0');
+}
+function getDayId(d = new Date()) {
+  const dt = new Date(d);
+  return dt.getFullYear() + '-' + String(dt.getMonth()+1).padStart(2,'0') + '-' + String(dt.getDate()).padStart(2,'0');
+}
+function getWeekDates(wid) {
+  const [y, ws] = wid.split('-W');
+  const j = new Date(parseInt(y), 0, 1);
+  const s = new Date(j);
+  s.setDate(j.getDate() + (parseInt(ws)-1)*7 - (j.getDay()||7) + 1);
+  const e = new Date(s); e.setDate(s.getDate() + 6);
+  const f = d => d.toLocaleDateString('en-IN', {day:'numeric', month:'short'});
+  return f(s) + ' — ' + f(e);
+}
+function shuffle(a) {
+  const b = [...a];
+  for (let i = b.length-1; i > 0; i--) { const j = Math.floor(Math.random()*(i+1)); [b[i],b[j]] = [b[j],b[i]]; }
+  return b;
+}
+function esc(s) { const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+
+const STORE_KEY = 'pm-prep-v3';
+let state, activeTab = 'home', dueQueue = [], answerText = '', slideDir = '', sessionCount = 0;
+const today = getDayId(), week = getWeekId();
+
+function load() {
+  try { const r = localStorage.getItem(STORE_KEY); if (r) state = JSON.parse(r); else { state = blank(); save(); } }
+  catch { state = blank(); }
+  if (!state.dailySolves) state.dailySolves = {};
+  if (!state.cards) state.cards = {};
+  buildQueue();
+}
+function blank() { return { startDate: today, completedPMTopics: {}, completedProductCases: {}, completedConsultingCases: {}, currentSyllabusWeek: 0, cards: {}, dailySolves: {} }; }
+function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch(e) {} }
+
+function buildQueue() {
+  const rev = [], nw = [];
+  for (let i = 0; i < BANK.length; i++) { const c = state.cards[i]; if (!c) nw.push(i); else if (c.nextReview <= today) rev.push(i); }
+  dueQueue = [...shuffle(rev), ...shuffle(nw)];
+}
+
+function dv() {
+  const sw = Math.min(state.currentSyllabusWeek || 0, 11);
+  const pmDone = state.completedPMTopics[week] || [];
+  const pc = Object.keys(state.completedProductCases).filter(k => k.startsWith(week)).length;
+  const cc = Object.keys(state.completedConsultingCases).filter(k => k.startsWith(week)).length;
+  const ts = Object.values(state.cards).filter(c => c.lastSolved).length;
+  const ms = Object.values(state.cards).filter(c => c.level >= 4).length;
+  const tpc = Object.keys(state.completedProductCases).length;
+  const tcc = Object.keys(state.completedConsultingCases).length;
+  const todaySolves = (state.dailySolves || {})[today] || 0;
+  return { sw, pmDone, pc, cc, ts, ms, tpc, tcc, todaySolves, daily: todaySolves >= 1 };
+}
+
+// Notifications
+let notifSetup = false;
+function setupNotifs() {
+  if (notifSetup) return; notifSetup = true;
+  let lastDay = '';
+  setInterval(() => {
+    const now = new Date();
+    const istMin = now.getUTCHours() * 60 + now.getUTCMinutes() + 330;
+    const istH = Math.floor((istMin % 1440) / 60);
+    const td = getDayId();
+    if (istH === 21 && lastDay !== td) {
+      lastDay = td;
+      const solves = (state.dailySolves || {})[td] || 0;
+      if (solves < 1) try { new Notification('PM PREP — Daily', { body: "You haven't solved today's guesstimate yet!" }); } catch {}
+      const dow = now.getDay();
+      if (dow === 0 || dow === 5 || dow === 6) {
+        const wk = getWeekId();
+        const pmD = (state.completedPMTopics[wk] || []).length, pmT = SYLLABUS[Math.min(state.currentSyllabusWeek || 0, 11)].topics.length;
+        const pC = Object.keys(state.completedProductCases).filter(k => k.startsWith(wk)).length;
+        const cC = Object.keys(state.completedConsultingCases).filter(k => k.startsWith(wk)).length;
+        const w = [];
+        if (pmD < pmT) w.push('PM topics (' + pmD + '/' + pmT + ')');
+        if (pC < 2) w.push('Product cases (' + pC + '/2)');
+        if (cC < 2) w.push('Consulting cases (' + cC + '/2)');
+        if (w.length) try { new Notification('PM PREP — Weekly', { body: 'Pending: ' + w.join(', ') }); } catch {}
+      }
+    }
+  }, 60000);
+}
+
+function switchTab(t) {
+  activeTab = t;
+  if (t === 'cards') buildQueue();
+  document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.tab === t));
+  ['home', 'cards', 'stats'].forEach(id => document.getElementById('tab-' + id).classList.toggle('hidden', id !== t));
+  render();
+}
+function render() { const v = dv(); if (activeTab === 'home') renderHome(v); else if (activeTab === 'cards') renderCards(v); else renderStats(v); }
+
+function renderHome(v) {
+  const sw = v.sw, pw = SYLLABUS[sw];
+  let h = '';
+  if ('Notification' in window && Notification.permission !== 'granted')
+    h += '<button class="notif-banner" onclick="reqNotif()">⚡ Enable 9 PM daily reminders</button>';
+
+  h += '<div class="week-header"><div class="week-label">THIS WEEK</div><div class="week-date">' + getWeekDates(week) + '</div></div>';
+
+  // Guesstimates
+  h += '<div class="section"><div class="section-header"><span class="section-title">GUESSTIMATES</span>';
+  h += '<span class="section-badge" style="color:' + (v.daily ? 'var(--done)' : 'var(--pending)') + '">' + (v.daily ? '✓ done' : '0/1 today') + '</span></div>';
+  h += '<button class="go-to-cards" style="border-color:' + (v.daily ? 'var(--done)' : 'var(--accent)') + '" onclick="switchTab(\'cards\')">';
+  h += '<div style="flex:1;text-align:left"><div class="go-to-cards-title">' + (v.daily ? v.todaySolves + ' solved today' : 'Solve at least 1 today') + '</div>';
+  h += '<div class="go-to-cards-sub">' + v.ts + ' total · ' + v.ms + ' mastered · ' + dueQueue.length + ' due</div></div>';
+  h += '<span class="go-to-cards-arrow">→</span></button></div>';
+
+  // PM
+  h += '<div class="section"><div class="section-header"><span class="section-title">PM: ' + esc(pw.t) + '</span>';
+  h += '<span class="section-badge">' + v.pmDone.length + '/' + pw.topics.length + '</span></div>';
+  h += '<div class="nav-row"><button class="nav-btn" onclick="moveSyllabus(-1)"' + (sw===0?' disabled':'') + '>←</button>';
+  h += '<span class="week-num">Week ' + (sw+1) + '/12</span>';
+  h += '<button class="nav-btn" onclick="moveSyllabus(1)"' + (sw>=11?' disabled':'') + '>→</button></div>';
+  pw.topics.forEach(t => {
+    const done = v.pmDone.includes(t);
+    h += '<button class="check-row' + (done?' done':'') + '" onclick="togglePM(\'' + esc(t.replace(/'/g,"\\'")) + '\')">';
+    h += '<div class="checkbox' + (done?' checked':'') + '"></div><div class="check-label">' + esc(t) + '</div></button>';
+  });
+  h += '</div>';
+
+  [['PRODUCT CASES', v.pc, 'p'], ['CONSULTING CASES', v.cc, 'c']].forEach(([title, count, type]) => {
+    h += '<div class="section"><div class="section-header"><span class="section-title">' + title + '</span><span class="section-badge">' + count + '/2</span></div>';
+    [0,1].forEach(i => {
+      const done = type === 'p' ? !!state.completedProductCases[week+'|'+i] : !!state.completedConsultingCases[week+'|'+i];
+      h += '<button class="check-row' + (done?' done':'') + '" onclick="toggleCase(\'' + type + '\',' + i + ')">';
+      h += '<div class="checkbox' + (done?' checked':'') + '"></div><div class="check-label">Case ' + (i+1) + '</div></button>';
+    });
+    h += '</div>';
+  });
+  document.getElementById('tab-home').innerHTML = h;
+}
+
+function renderCards(v) {
+  let h = '';
+  if (!dueQueue.length) {
+    h += '<div class="empty-state"><div class="empty-icon">✓</div><div class="empty-title">All caught up!</div>';
+    h += '<div class="empty-desc">No cards due today. Come back tomorrow.</div>';
+    h += '<div class="empty-stats">' + v.ts + ' solved · ' + v.ms + ' mastered</div></div>';
+    document.getElementById('tab-cards').innerHTML = h; return;
+  }
+  const idx = dueQueue[0], card = state.cards[idx], lvl = card ? card.level : 0;
+  const isRev = card && card.lastSolved, label = isRev ? LL[Math.min(lvl, 5)] : 'New';
+  const nextInt = SR[Math.min(lvl + 1, SR.length - 1)];
+
+  h += '<div class="flash-header"><div class="flash-counter">' + dueQueue.length + ' due</div>';
+  h += '<div class="flash-target" style="color:' + (v.daily ? 'var(--done)' : 'var(--pending)') + '">' + (v.daily ? '✓ ' + v.todaySolves + ' today' : 'target: 1/day') + '</div></div>';
+
+  h += '<div class="flash-card' + (slideDir ? ' slide-' + slideDir : '') + '">';
+  h += '<div class="card-top"><span class="level-badge">' + label + '</span><span class="card-num">#' + (idx+1) + ' / 100</span></div>';
+  h += '<div class="card-question">' + esc(BANK[idx]) + '</div>';
+  if (isRev && card.lastAnswer)
+    h += '<div class="prev-answer"><div class="prev-label">YOUR LAST ANSWER</div><div class="prev-text">' + esc(card.lastAnswer) + '</div></div>';
+
+  h += '<textarea class="answer-input" id="ans" placeholder="Write your estimation here..." oninput="onAns()">' + esc(answerText) + '</textarea>';
+  h += '<div class="card-actions">';
+  h += '<button class="skip-btn" onclick="doSkip()"><span style="font-size:15px">→</span><span>Skip</span><span class="btn-hint">back in 1d</span></button>';
+  h += '<button class="solve-btn" id="solveBtn" onclick="doSolve()" ' + (answerText.trim() ? '' : 'disabled') + '>';
+  h += '<span style="font-size:15px">✓</span><span>Solved</span><span class="btn-hint">next in ' + nextInt + 'd</span></button>';
+  h += '</div></div>';
+
+  if (dueQueue.length > 1) {
+    h += '<div class="queue-preview"><div class="queue-label">UP NEXT</div>';
+    dueQueue.slice(1, 4).forEach(i => {
+      h += '<div class="queue-item"><span class="queue-dot">●</span><span class="queue-text">' + esc(BANK[i].length > 50 ? BANK[i].slice(0,50) + '...' : BANK[i]) + '</span></div>';
+    });
+    if (dueQueue.length > 4) h += '<div class="queue-more">+' + (dueQueue.length - 4) + ' more</div>';
+    h += '</div>';
+  }
+  document.getElementById('tab-cards').innerHTML = h;
+}
+
+function renderStats(v) {
+  let h = '<div class="week-header"><div class="week-label">YOUR PROGRESS</div>';
+  h += '<div class="week-date">Since ' + new Date(state.startDate).toLocaleDateString('en-IN', {day:'numeric',month:'short',year:'numeric'}) + '</div></div>';
+  h += '<div class="stats-grid">';
+  [[v.ts,'Solved'],[v.ms,'Mastered'],[v.tpc,'Product'],[v.tcc,'Consulting']].forEach(([n,l]) => {
+    h += '<div class="stat-card"><div class="stat-num">' + n + '</div><div class="stat-label">' + l + '</div></div>';
+  });
+  h += '</div>';
+
+  h += '<div class="section"><div class="section-header"><span class="section-title">CARD LEVELS</span></div>';
+  LL.forEach((label, lvl) => {
+    const count = lvl === 0 ? BANK.length - Object.keys(state.cards).length : Object.values(state.cards).filter(c => c.level === lvl).length;
+    h += '<div class="level-row"><div class="level-name">' + label + '</div><div class="level-bar-outer"><div class="level-bar-inner" style="width:' + Math.max(Math.round(count/BANK.length*100),1) + '%"></div></div><div class="level-count">' + count + '</div></div>';
+  });
+  h += '</div>';
+
+  h += '<div class="section"><div class="section-header"><span class="section-title">SYLLABUS</span></div>';
+  SYLLABUS.forEach((w, i) => {
+    const cur = i === v.sw, cls = cur ? ' current' : (i > v.sw ? ' future' : '');
+    h += '<div class="syllabus-row' + cls + '"><div class="syllabus-wk">W' + (i+1) + '</div><div class="syllabus-title">' + esc(w.t) + '</div>';
+    if (i < v.sw) h += '<span style="color:var(--done)">✓</span>';
+    if (cur) h += '<span class="now-badge">NOW</span>';
+    h += '</div>';
+  });
+  h += '</div>';
+  h += '<div class="section"><button class="reset-btn" onclick="resetAll()">Reset All Data</button></div>';
+  document.getElementById('tab-stats').innerHTML = h;
+}
+
+function onAns() { answerText = document.getElementById('ans').value; const b = document.getElementById('solveBtn'); if(b){b.disabled=!answerText.trim();} }
+
+function doSolve() {
+  if (!answerText.trim() || !dueQueue.length) return;
+  const idx = dueQueue[0], card = state.cards[idx] || { level: 0, attempts: 0 };
+  const nl = Math.min(card.level + 1, SR.length - 1);
+  const nd = new Date(); nd.setDate(nd.getDate() + SR[nl]);
+  state.cards[idx] = { level: nl, nextReview: getDayId(nd), lastAnswer: answerText, attempts: (card.attempts||0)+1, lastSolved: today };
+  state.dailySolves[today] = (state.dailySolves[today] || 0) + 1;
+  save(); slideDir = 'right'; renderCards(dv());
+  setTimeout(() => { slideDir = ''; answerText = ''; dueQueue.shift(); sessionCount++; renderCards(dv()); }, 300);
+}
+
+function doSkip() {
+  if (!dueQueue.length) return;
+  const idx = dueQueue[0], card = state.cards[idx] || { level: 0, attempts: 0 };
+  const nd = new Date(); nd.setDate(nd.getDate() + 1);
+  state.cards[idx] = { level: 0, nextReview: getDayId(nd), lastAnswer: card.lastAnswer || '', attempts: card.attempts || 0, lastSolved: card.lastSolved || null };
+  save(); slideDir = 'left'; renderCards(dv());
+  setTimeout(() => { slideDir = ''; answerText = ''; dueQueue.shift(); renderCards(dv()); }, 300);
+}
+
+function togglePM(topic) {
+  const ex = state.completedPMTopics[week] || [];
+  state.completedPMTopics[week] = ex.includes(topic) ? ex.filter(t => t !== topic) : [...ex, topic];
+  save(); render();
+}
+function toggleCase(type, idx) {
+  const key = week + '|' + idx, obj = type === 'p' ? state.completedProductCases : state.completedConsultingCases;
+  if (obj[key]) delete obj[key]; else obj[key] = true;
+  save(); render();
+}
+function moveSyllabus(dir) { state.currentSyllabusWeek = Math.max(0, Math.min(11, (state.currentSyllabusWeek||0) + dir)); save(); render(); }
+function resetAll() { if (confirm('Reset all progress?')) { localStorage.removeItem(STORE_KEY); state = blank(); save(); buildQueue(); render(); } }
+function reqNotif() { if ('Notification' in window) Notification.requestPermission().then(p => { if (p === 'granted') setupNotifs(); render(); }); }
+
+document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+load(); render();
+if ('Notification' in window && Notification.permission === 'granted') setupNotifs();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>
